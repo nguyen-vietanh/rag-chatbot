@@ -25,6 +25,11 @@ public final class ErrorCode {
     public static final String BLANK_FILE_EXTENSION = "BLANK_FILE_EXTENSION";
     public static final String UNSUPPORTED_MIME_TYPE = "UNSUPPORTED_MIME_TYPE";
     public static final String INVALID_FILE_EXTENSION = "INVALID_FILE_EXTENSION";
+    public static final String DUPLICATE_DOCUMENT_UPLOADED = "DUPLICATE_DOCUMENT_UPLOADED";
     public static final String MULTIPART_REQUEST_PARSED_FAILED = "MULTIPART_REQUEST_PARSED_FAILED";
     public static final String MAX_UPLOAD_SIZE_EXCEEDED = "MAX_UPLOAD_SIZE_EXCEEDED";
+    public static final String CONVERSATION_NOT_FOUND = "CONVERSATION_NOT_FOUND";
+    public static final String INVALID_DOCUMENT_SELECTION = "INVALID_DOCUMENT_SELECTION";
+    public static final String DOCUMENT_NOT_FOUND = "DOCUMENT_NOT_FOUND";
+    public static final String DOCUMENT_STILL_PROCESSING = "DOCUMENT_STILL_PROCESSING";
 }
