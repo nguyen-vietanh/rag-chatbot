@@ -19,5 +19,8 @@ export const errorMessages = {
 
     BLANK_EMAIL_VERIFICATION_TOKEN: "Token xác minh email không được trống",
     EMAIL_VERIFICATION_TOKEN_NOT_FOUND: "Không tìm thấy token xác minh email",
-    EMAIL_VERIFICATION_TOKEN_EXPIRED: "Token xác minh email đã hết hạn"
+    EMAIL_VERIFICATION_TOKEN_EXPIRED: "Token xác minh email đã hết hạn",
+
+    BLANK_TITLE: "Tiêu đề hội thoại không được để trống",
+    TITLE_LENGTH_LIMIT_EXCEEDED: "Tiêu đề hội thoại không được dài quá 100 ký tự"
 };
