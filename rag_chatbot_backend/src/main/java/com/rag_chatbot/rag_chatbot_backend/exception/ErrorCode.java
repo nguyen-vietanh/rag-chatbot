@@ -6,6 +6,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ErrorCode {
     public static final String VALIDATION_ERROR = "VALIDATION_ERROR";
+    public static final String EMAIL_ALREADY_REGISTERED = "EMAIL_ALREADY_REGISTERED";
+    public static final String COMPROMISED_PASSWORD = "COMPROMISED_PASSWORD";
+    public static final String EMAIL_VERIFICATION_TOKEN_NOT_FOUND = "EMAIL_VERIFICATION_TOKEN_NOT_FOUND";
+    public static final String EMAIL_VERIFICATION_TOKEN_EXPIRED = "EMAIL_VERIFICATION_TOKEN_EXPIRED";
     public static final String AUTHENTICATION_ERROR = "AUTHENTICATION_ERROR";
     public static final String EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED";
     public static final String REFRESH_TOKEN_NOT_FOUND = "REFRESH_TOKEN_NOT_FOUND";

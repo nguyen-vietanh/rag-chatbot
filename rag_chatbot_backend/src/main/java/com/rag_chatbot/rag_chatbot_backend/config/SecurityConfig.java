@@ -49,6 +49,8 @@ import jakarta.servlet.http.HttpServletRequest;
 public class SecurityConfig {
 
     private static final String[] WHITELIST = {
+        "/api/register",
+        "/api/register/verify-email",
         "/api/auth/login",
         "/api/auth/refresh",
         "/api/auth/csrf",
