@@ -16,6 +16,15 @@ public final class ErrorCode {
     public static final String REFRESH_TOKEN_ALREADY_REVOKED = "REFRESH_TOKEN_ALREADY_REVOKED";
     public static final String REFRESH_TOKEN_EXPIRED = "REFRESH_TOKEN_EXPIRED";
     public static final String MISSING_REQUIRED_REQUEST_PART = "MISSING_REQUIRED_REQUEST_PART";
+    public static final String PER_UPLOAD_LIMIT_EXCEED = "PER_UPLOAD_LIMIT_EXCEED";
+    public static final String DUPLICATE_DOCUMENT_SUBMITTED = "DUPLICATE_DOCUMENT_SUBMITTED";
+    public static final String TOTAL_SIZE_LIMIT_EXCEED = "TOTAL_SIZE_LIMIT_EXCEED";
+    public static final String EMPTY_FILE_SUBMITTED = "EMPTY_FILE_SUBMITTED";
+    public static final String FILE_SIZE_LIMIT_EXCEED = "FILE_SIZE_LIMIT_EXCEED";
+    public static final String BLANK_FILENAME = "BLANK_FILENAME";
+    public static final String BLANK_FILE_EXTENSION = "BLANK_FILE_EXTENSION";
+    public static final String UNSUPPORTED_MIME_TYPE = "UNSUPPORTED_MIME_TYPE";
+    public static final String INVALID_FILE_EXTENSION = "INVALID_FILE_EXTENSION";
     public static final String MULTIPART_REQUEST_PARSED_FAILED = "MULTIPART_REQUEST_PARSED_FAILED";
     public static final String MAX_UPLOAD_SIZE_EXCEEDED = "MAX_UPLOAD_SIZE_EXCEEDED";
 }
