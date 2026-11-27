@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAG Chatbot</title>
+    <style>
+      html[data-color-scheme="dark"] { background: #212121; }
+    </style>
+    <script>
+      try {
+        const storedMode = localStorage.getItem("mui-mode") ?? "system";
+        const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        const isDark = storedMode === "dark" || (storedMode === "system" && prefersDark);
+        document.documentElement.setAttribute("data-color-scheme", isDark ? "dark" : "light");
+      } catch {
+        document.documentElement.setAttribute("data-color-scheme", "light");
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
