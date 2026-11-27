@@ -1,0 +1,71 @@
+name: rag-chatbot-local
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: rag-chatbot-mysql
+    environment:
+      MYSQL_DATABASE: rag_chatbot
+      MYSQL_USER: rag_chatbot
+      MYSQL_PASSWORD: rag_chatbot
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis/redis-stack-server:latest
+    container_name: rag-chatbot-redis
+    environment:
+      REDIS_ARGS: --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: rag-chatbot-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  backend:
+    build: ./rag_chatbot_backend
+    profiles: [app]
+    env_file: ./rag_chatbot_backend/.env
+    environment:
+      DB_HOST: mysql
+      SPRING_DATA_REDIS_HOST: redis
+      SMTP_HOST: mailpit
+      FE_URL: https://localhost
+    volumes:
+      - document-storage:/app/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mailpit:
+        condition: service_started
+
+  nginx:
+    build: ./rag_chatbot_frontend
+    profiles: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
+  redis-data:
+  document-storage:
