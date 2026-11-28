@@ -22,7 +22,7 @@ public class ChatConfig {
 
 
     @Bean
-    public ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorStore/*, ChatMemory chatMemory*/) {
+    public ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorStore) {
         return chatClientBuilder
             .defaultSystem("""
                 Always format your answer in GitHub-flavored Markdown.
@@ -32,7 +32,6 @@ public class ChatConfig {
                 """)
             .defaultAdvisors(
                 new SimpleLoggerAdvisor(),
-                // MessageChatMemoryAdvisor.builder(chatMemory).build(),
                 QuestionAnswerAdvisor.builder(vectorStore)
                     .build()
             )

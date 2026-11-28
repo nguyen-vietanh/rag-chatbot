@@ -131,10 +131,6 @@ public class ConversationService {
     public void deleteConversation(Long conversationId) {
         this.findOwnedConversation(conversationId);
         List<DocumentMetadata> documents = this.documentMetadataRepository.findAllByConversation_IdOrderByCreatedAtAsc(conversationId);
-        // List<Message> messages = this.messageRepository.findAllByConversation_IdOrderByCreatedAtAsc(conversationId);
-        // List<Long> messageIds = messages.stream().map(message -> message.getId()).toList();
-        // this.citationRepository.deleteAllByMessage_IdIn(messageIds);
-        // this.messageRepository.deleteAllById(messageIds);
         this.conversationRepository.deleteAllCitationByConversationId(conversationId);
         this.conversationRepository.deleteAllMessageByConversationId(conversationId);
         this.documentMetadataRepository.deleteAll(documents);
@@ -166,7 +162,6 @@ public class ConversationService {
             .messages(this.loadChatHistory(conversationId))
             .user(chatRequest.getPrompt())
             .advisors(advisorSpec -> advisorSpec
-                // .param(ChatMemory.CONVERSATION_ID, conversationId)
                 .param(QuestionAnswerAdvisor.FILTER_EXPRESSION, DocumentVectorFilterUtils.createDocumentIdFilter(chatRequest.getDocumentIds())))
             .call()
             .chatClientResponse();
