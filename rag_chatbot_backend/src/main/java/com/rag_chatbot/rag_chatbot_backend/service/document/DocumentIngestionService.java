@@ -30,6 +30,7 @@ public class DocumentIngestionService {
     VectorStore vectorStore;
     DocumentMetadataRepository documentMetadataRepository;
     TextSplitter textSplitter;
+    WrappedLineBreakNormalizer wrappedLineBreakNormalizer;
 
     public void processDocuments(List<Path> savedDocumentPaths) {
         for(Path savedDocumentPath : savedDocumentPaths) {
@@ -59,7 +60,7 @@ public class DocumentIngestionService {
         }
 
         try {
-            chunkedDocument = this.textSplitter.split(parsedDocument);
+            chunkedDocument = this.textSplitter.split(this.wrappedLineBreakNormalizer.apply(parsedDocument));
         } catch (RuntimeException runtimeException) {
             log.error("chunks document failed", runtimeException);
             this.documentMetadataRepository.updateStatusByUniqueName(uniqueName, DocumentStatus.CHUNK_FAILED);
