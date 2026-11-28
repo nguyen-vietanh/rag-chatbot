@@ -12,10 +12,11 @@ import java.util.stream.Collectors;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientResponse;
-import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
+import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.codec.ServerSentEvent;
@@ -173,7 +174,7 @@ public class ConversationService {
             .messages(this.loadChatHistory(conversationId))
             .user(chatRequest.getPrompt())
             .advisors(advisorSpec -> advisorSpec
-                .param(QuestionAnswerAdvisor.FILTER_EXPRESSION, DocumentVectorFilterUtils.createDocumentIdFilter(chatRequest.getDocumentIds())))
+                .param(VectorStoreDocumentRetriever.FILTER_EXPRESSION, DocumentVectorFilterUtils.createDocumentIdFilter(chatRequest.getDocumentIds())))
             .call()
             .chatClientResponse();
 
@@ -250,7 +251,7 @@ public class ConversationService {
     private List<Citation> saveCitations(ChatClientResponse chatClientResponse, Message assistantResponse) {
         @SuppressWarnings("unchecked")
         List<Document> retrievedDocuments = (List<Document>)chatClientResponse.context()
-            .getOrDefault(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS, List.of());
+            .getOrDefault(RetrievalAugmentationAdvisor.DOCUMENT_CONTEXT, List.of());
 
         List<Citation> citations = retrievedDocuments.stream()
             .map(retrievedDocument -> {
@@ -284,7 +285,7 @@ public class ConversationService {
             .messages(this.loadChatHistory(conversationId))
             .user(chatRequest.getPrompt())
             .advisors(advisorSpec -> advisorSpec
-                .param(QuestionAnswerAdvisor.FILTER_EXPRESSION, DocumentVectorFilterUtils.createDocumentIdFilter(chatRequest.getDocumentIds())))
+                .param(VectorStoreDocumentRetriever.FILTER_EXPRESSION, DocumentVectorFilterUtils.createDocumentIdFilter(chatRequest.getDocumentIds())))
             .stream()
             .chatClientResponse();
 

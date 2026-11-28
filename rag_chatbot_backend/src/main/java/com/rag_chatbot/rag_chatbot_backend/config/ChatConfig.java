@@ -2,8 +2,12 @@ package com.rag_chatbot.rag_chatbot_backend.config;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
-import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
+import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
+import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
+import org.springframework.ai.rag.postretrieval.document.DocumentPostProcessor;
+import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.redis.RedisVectorStore;
 import org.springframework.context.annotation.Bean;
@@ -19,10 +23,24 @@ public class ChatConfig {
 
     private static final String VECTOR_INDEX_NAME = "conversation-document-index";
     private static final String VECTOR_KEY_PREFIX = "conversation-document:";
+    private static final int RERANK_CANDIDATE_COUNT = 20;
+    private static final PromptTemplate CONTEXT_PROMPT_TEMPLATE = new PromptTemplate("""
+        {query}
+
+        Context information is below, surrounded by ---------------------
+
+        ---------------------
+        {context}
+        ---------------------
+
+        Given the context and provided history information and not prior knowledge,
+        reply to the user comment. If the answer is not in the context, inform
+        the user that you can't answer the question.
+        """);
 
 
     @Bean
-    public ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorStore) {
+    public ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorStore, DocumentPostProcessor documentReranker) {
         return chatClientBuilder
             .defaultSystem("""
                 Always format your answer in GitHub-flavored Markdown.
@@ -32,7 +50,15 @@ public class ChatConfig {
                 """)
             .defaultAdvisors(
                 new SimpleLoggerAdvisor(),
-                QuestionAnswerAdvisor.builder(vectorStore)
+                RetrievalAugmentationAdvisor.builder()
+                    .documentRetriever(VectorStoreDocumentRetriever.builder()
+                        .vectorStore(vectorStore)
+                        .topK(RERANK_CANDIDATE_COUNT)
+                        .build())
+                    .documentPostProcessors(documentReranker)
+                    .queryAugmenter(ContextualQueryAugmenter.builder()
+                        .promptTemplate(CONTEXT_PROMPT_TEMPLATE)
+                        .build())
                     .build()
             )
             .build();
