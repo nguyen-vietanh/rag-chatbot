@@ -5,9 +5,8 @@ import java.util.List;
 
 import org.springframework.ai.document.Document;
 import org.springframework.ai.document.DocumentReader;
-import org.springframework.ai.document.DocumentTransformer;
 import org.springframework.ai.reader.tika.TikaDocumentReader;
-import org.springframework.ai.transformer.splitter.TokenTextSplitter;
+import org.springframework.ai.transformer.splitter.TextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Service;
@@ -30,6 +29,7 @@ public class DocumentIngestionService {
 
     VectorStore vectorStore;
     DocumentMetadataRepository documentMetadataRepository;
+    TextSplitter textSplitter;
 
     public void processDocuments(List<Path> savedDocumentPaths) {
         for(Path savedDocumentPath : savedDocumentPaths) {
@@ -59,8 +59,7 @@ public class DocumentIngestionService {
         }
 
         try {
-            DocumentTransformer documentTransformer = TokenTextSplitter.builder().build();
-            chunkedDocument = documentTransformer.transform(parsedDocument);
+            chunkedDocument = this.textSplitter.split(parsedDocument);
         } catch (RuntimeException runtimeException) {
             log.error("chunks document failed", runtimeException);
             this.documentMetadataRepository.updateStatusByUniqueName(uniqueName, DocumentStatus.CHUNK_FAILED);
