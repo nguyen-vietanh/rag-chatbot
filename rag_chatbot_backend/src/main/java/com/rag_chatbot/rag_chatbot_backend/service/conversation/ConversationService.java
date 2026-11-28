@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import org.springframework.ai.chat.client.ChatClient;
@@ -16,10 +17,13 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.document.Document;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.rag_chatbot.rag_chatbot_backend.constant.ChatStreamEvent;
 import com.rag_chatbot.rag_chatbot_backend.constant.DocumentStatus;
 import com.rag_chatbot.rag_chatbot_backend.constant.MessageType;
 import com.rag_chatbot.rag_chatbot_backend.constant.VectorStoreMetadata;
@@ -27,8 +31,10 @@ import com.rag_chatbot.rag_chatbot_backend.dto.FieldErrorDetail;
 import com.rag_chatbot.rag_chatbot_backend.dto.request.ChatRequest;
 import com.rag_chatbot.rag_chatbot_backend.dto.request.ConversationRequest;
 import com.rag_chatbot.rag_chatbot_backend.dto.response.ChatResponse;
+import com.rag_chatbot.rag_chatbot_backend.dto.response.ChatTokenResponse;
 import com.rag_chatbot.rag_chatbot_backend.dto.response.ConversationListResponse;
 import com.rag_chatbot.rag_chatbot_backend.dto.response.ConversationResponse;
+import com.rag_chatbot.rag_chatbot_backend.dto.response.ErrorResponse;
 import com.rag_chatbot.rag_chatbot_backend.dto.response.MessageResponse;
 import com.rag_chatbot.rag_chatbot_backend.dto.response.MessageResponse.CitationResponse;
 import com.rag_chatbot.rag_chatbot_backend.entity.Citation;
@@ -50,7 +56,12 @@ import com.rag_chatbot.rag_chatbot_backend.service.user.UserService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -265,4 +276,72 @@ public class ConversationService {
             .toList();
     }
 
+    public Flux<ServerSentEvent<Object>> streamChat(Long conversationId, ChatRequest chatRequest) {
+        Conversation conversation = this.findOwnedConversation(conversationId);
+        this.checkDocumentsSelectable(conversationId, chatRequest.getDocumentIds());
+
+        Flux<ChatClientResponse> chunks = this.chatClient.prompt()
+            .messages(this.loadChatHistory(conversationId))
+            .user(chatRequest.getPrompt())
+            .advisors(advisorSpec -> advisorSpec
+                .param(QuestionAnswerAdvisor.FILTER_EXPRESSION, DocumentVectorFilterUtils.createDocumentIdFilter(chatRequest.getDocumentIds())))
+            .stream()
+            .chatClientResponse();
+
+        StringBuilder answer = new StringBuilder();
+        AtomicReference<ChatClientResponse> lastChunk = new AtomicReference<>();
+
+        Flux<ServerSentEvent<Object>> tokenEvents = chunks
+            .doOnNext(lastChunk::set)
+            .map(ConversationService::extractToken)
+            .filter(token -> !token.isEmpty())
+            .doOnNext(answer::append)
+            .map(token -> toEvent(ChatStreamEvent.TOKEN, new ChatTokenResponse(token)));
+
+        Mono<ServerSentEvent<Object>> doneEvent = Mono
+            .fromCallable(() -> this.transactionTemplate.execute(transactionStatus -> {
+                Message userMessage = this.saveMessage(conversation, chatRequest.getPrompt(), MessageType.USER);
+                Message assistantMessage = this.saveMessage(conversation, answer.toString(), MessageType.ASSISTANT);
+                List<CitationResponse> citationResponses = this.saveCitations(lastChunk.get(), assistantMessage)
+                    .stream()
+                    .map(this::toCitationResponse)
+                    .toList();
+                ChatResponse chatResponse = new ChatResponse();
+                chatResponse.setUserMessage(this.toMessageResponse(userMessage, List.of()));
+                chatResponse.setAssistantMessage(this.toMessageResponse(assistantMessage, citationResponses));
+                return chatResponse;
+            }))
+            .subscribeOn(Schedulers.boundedElastic())
+            .map(chatResponse -> toEvent(ChatStreamEvent.DONE, chatResponse));
+
+        return tokenEvents
+            .concatWith(doneEvent) // subscribe doneEvent(Mono) after tokenEvents onComplete
+            .onErrorResume(error -> Mono.just(this.toErrorEvent(error))); // Spring subscribe Flux pipeline here
+    }
+
+    private static String extractToken(ChatClientResponse chunk) {
+        org.springframework.ai.chat.model.ChatResponse chatResponse = chunk.chatResponse();
+        if (chatResponse == null || chatResponse.getResult() == null) {
+            return "";
+        }
+        String text = chatResponse.getResult().getOutput().getText();
+        return text == null ? "" : text;
+    }
+
+    private static ServerSentEvent<Object> toEvent(String eventName, Object payload) {
+        return ServerSentEvent.<Object>builder(payload)
+            .event(eventName)
+            .build();
+    }
+
+    private ServerSentEvent<Object> toErrorEvent(Throwable error) {
+        log.error("chat stream failed", error);
+        ErrorResponse<Object> body = ErrorResponse.<Object>builder()
+            .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+            .message("chat stream failed")
+            .code(ErrorCode.CHAT_STREAM_FAILED)
+            .timestamp(this.clock.instant())
+            .build();
+        return toEvent(ChatStreamEvent.ERROR, body);
+    }
 }

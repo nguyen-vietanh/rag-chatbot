@@ -3,6 +3,7 @@ package com.rag_chatbot.rag_chatbot_backend.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -24,6 +25,7 @@ import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import reactor.core.publisher.Flux;
 
 @RestController
 @RequestMapping("/api/conversations")
@@ -83,6 +85,18 @@ public class ConversationController {
                 .status(HttpStatus.OK.value())
                 .data(this.conversationService.chat(conversationId, chatRequest))
                 .build());
+    }
+
+    @PostMapping(path = "/{conversationId}/messages/stream",
+        consumes = MediaType.APPLICATION_JSON_VALUE,
+        produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public ResponseEntity<Flux<ServerSentEvent<Object>>> streamChat(
+        @PathVariable(name = "conversationId") Long conversationId,
+        @Valid @RequestBody ChatRequest chatRequest
+    ) {
+        return ResponseEntity.ok()
+            .header("X-Accel-Buffering", "no")
+            .body(this.conversationService.streamChat(conversationId, chatRequest));
     }
 
     @DeleteMapping(path = "/{conversationId}/messages", produces = MediaType.APPLICATION_JSON_VALUE)

@@ -32,4 +32,5 @@ public final class ErrorCode {
     public static final String INVALID_DOCUMENT_SELECTION = "INVALID_DOCUMENT_SELECTION";
     public static final String DOCUMENT_NOT_FOUND = "DOCUMENT_NOT_FOUND";
     public static final String DOCUMENT_STILL_PROCESSING = "DOCUMENT_STILL_PROCESSING";
+    public static final String CHAT_STREAM_FAILED = "CHAT_STREAM_FAILED";
 }
