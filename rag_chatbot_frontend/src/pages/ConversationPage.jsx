@@ -11,7 +11,7 @@ import { HttpStatusCode } from "axios";
 import { useEffect, useState } from "react";
 import { FiFileText, FiTrash2 } from "react-icons/fi";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
-import { chat, deleteChatHistory, getConversationChatHistory } from "../api/conversationApi";
+import { deleteChatHistory, getConversationChatHistory, streamChat } from "../api/conversationApi";
 import { getConversationDocuments } from "../api/documentApi";
 import ChatComposer from "../components/ChatComposer";
 import ChatHeader from "../components/ChatHeader";
@@ -65,6 +65,7 @@ const ConversationPage = () => {
     const [draft, setDraft] = useState("");
     const [promptError, setPromptError] = useState(null);
     const [isSending, setIsSending] = useState(false);
+    const [streamingAnswer, setStreamingAnswer] = useState("");
     const [loadError, setLoadError] = useState(null);
     const [loadAttempt, setLoadAttempt] = useState(0);
     const [viewedCitation, setViewedCitation] = useState(null);
@@ -152,7 +153,8 @@ const ConversationPage = () => {
         setIsSending(true);
 
         try {
-            const { data: chatResult } = await chat(conversationId, prompt, sources.selectedIds);
+            const chatResult = await streamChat(conversationId, prompt, sources.selectedIds,
+                token => setStreamingAnswer(currentAnswer => currentAnswer + token));
             setMessages(currentMessages => [...withoutPendingMessage(currentMessages), chatResult.userMessage, chatResult.assistantMessage]);
         } catch (error) {
             if (error.response?.data?.code === CONVERSATION_NOT_FOUND) {
@@ -163,6 +165,7 @@ const ConversationPage = () => {
             setDraft(prompt);
             setPromptError(getFieldErrorText(error, ["prompt", "documentIds"]));
         } finally {
+            setStreamingAnswer("");
             setIsSending(false);
         }
     };
@@ -258,7 +261,13 @@ const ConversationPage = () => {
                                         onCitationClick={toggleCitation}
                                     />
                                 ))}
-                                {isSending && (
+                                {isSending && streamingAnswer && (
+                                    <ChatMessage message={{ id: "streaming", type: "ASSISTANT", content: streamingAnswer, citations: [] }}
+                                        viewedCitationId={viewedCitation?.id}
+                                        onCitationClick={toggleCitation}
+                                    />
+                                )}
+                                {isSending && !streamingAnswer && (
                                     <Box role="status" sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "text.secondary" }}>
                                         <Box sx={thinkingDotSx} />
                                         <Typography variant="body2">Đang tìm câu trả lời...</Typography>

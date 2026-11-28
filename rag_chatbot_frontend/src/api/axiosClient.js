@@ -10,7 +10,7 @@ const axiosClient = axios.create({
 
 let refreshPromise = null;
 
-const refreshSession = () => {
+export const refreshSession = () => {
     refreshPromise ??= axiosClient
         .post("/auth/refresh", null, { skipAuthRefresh: true })
         .finally(() => {

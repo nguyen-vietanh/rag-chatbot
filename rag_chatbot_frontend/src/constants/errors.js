@@ -45,5 +45,7 @@ export const errorMessages = {
     DUPLICATE_DOCUMENT_UPLOADED: "Tài liệu đã được tải lên trước đó",
 
     DOCUMENT_NOT_FOUND: "Không tìm thấy nguồn",
-    DOCUMENT_STILL_PROCESSING: "Nguồn đang được xử lý, vui lòng đợi xử lý xong rồi thử lại"
+    DOCUMENT_STILL_PROCESSING: "Nguồn đang được xử lý, vui lòng đợi xử lý xong rồi thử lại",
+
+    CHAT_STREAM_FAILED: "Không nhận được câu trả lời đầy đủ, vui lòng thử lại"
 };
