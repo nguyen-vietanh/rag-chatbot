@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
 
 import com.rag_chatbot.rag_chatbot_backend.constant.VectorStoreMetadata;
+import com.rag_chatbot.rag_chatbot_backend.service.retrieval.RerankingDocumentRetriever;
 
 import redis.clients.jedis.RedisClient;
 
@@ -53,12 +54,13 @@ public class ChatConfig {
             .defaultAdvisors(
                 RetrievalAugmentationAdvisor.builder()
                     .queryTransformers(queryRewriter)
-                    .documentRetriever(VectorStoreDocumentRetriever.builder()
-                        .vectorStore(vectorStore)
-                        .topK(RERANK_CANDIDATE_COUNT)
-                        .similarityThreshold(SIMILARITY_THRESHOLD)
-                        .build())
-                    .documentPostProcessors(documentReranker)
+                    .documentRetriever(new RerankingDocumentRetriever(
+                        VectorStoreDocumentRetriever.builder()
+                            .vectorStore(vectorStore)
+                            .topK(RERANK_CANDIDATE_COUNT)
+                            .similarityThreshold(SIMILARITY_THRESHOLD)
+                            .build(),
+                        documentReranker))
                     .queryAugmenter(ContextualQueryAugmenter.builder()
                         .promptTemplate(CONTEXT_PROMPT_TEMPLATE)
                         .build())
