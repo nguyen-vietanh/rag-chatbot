@@ -1,12 +1,14 @@
 package com.rag_chatbot.rag_chatbot_backend.event;
 
-import org.springframework.scheduling.annotation.Async;
+import java.util.Map;
+
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import com.rag_chatbot.rag_chatbot_backend.service.document.DocumentIngestionService;
-import com.rag_chatbot.rag_chatbot_backend.service.document.LocalStorageService;
+import com.rag_chatbot.rag_chatbot_backend.constant.RedisStream;
+import com.rag_chatbot.rag_chatbot_backend.stream.StreamFieldCodec;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -17,13 +19,17 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ConversationDeletedEventListener {
 
-    DocumentIngestionService documentIngestionService;
-    LocalStorageService localStorageService;
+    StringRedisTemplate stringRedisTemplate;
 
-    @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void removeConversationDocuments(ConversationDeletedEvent conversationDeletedEvent) {
-        this.localStorageService.deleteDocuments(conversationDeletedEvent.getDocumentPaths());
-        this.documentIngestionService.removeDocumentChunks(conversationDeletedEvent.getDocumentIds());
+        if (conversationDeletedEvent.getDocumentIds().isEmpty()) {
+            return;
+        }
+        this.stringRedisTemplate.opsForStream()
+            .add(RedisStream.DOCUMENT_CLEANUP, Map.of(
+                RedisStream.FIELD_DOCUMENT_IDS, StreamFieldCodec.joinIds(conversationDeletedEvent.getDocumentIds()),
+                RedisStream.FIELD_DOCUMENT_PATHS, StreamFieldCodec.joinPaths(conversationDeletedEvent.getDocumentPaths())
+            ));
     }
 }

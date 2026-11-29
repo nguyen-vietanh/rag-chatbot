@@ -1,12 +1,15 @@
 package com.rag_chatbot.rag_chatbot_backend.event;
 
-import org.springframework.scheduling.annotation.Async;
+import java.util.Map;
+
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import com.rag_chatbot.rag_chatbot_backend.service.document.DocumentIngestionService;
+import com.rag_chatbot.rag_chatbot_backend.constant.RedisStream;
 import com.rag_chatbot.rag_chatbot_backend.service.document.LocalStorageService;
+import com.rag_chatbot.rag_chatbot_backend.stream.StreamFieldCodec;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -17,13 +20,15 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UploadEventListener {
 
-    DocumentIngestionService documentIngestionService;
+    StringRedisTemplate stringRedisTemplate;
     LocalStorageService localStorageService;
     
-    @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleUploadCommit(UploadEvent uploadEvent) {
-        this.documentIngestionService.processDocuments(uploadEvent.getSavedDocumentPaths());
+        this.stringRedisTemplate.opsForStream()
+            .add(RedisStream.DOCUMENT_INGESTION, Map.of(
+                RedisStream.FIELD_DOCUMENT_PATHS, StreamFieldCodec.joinPaths(uploadEvent.getSavedDocumentPaths())
+            ));
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)

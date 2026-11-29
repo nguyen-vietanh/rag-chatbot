@@ -1,11 +1,13 @@
 package com.rag_chatbot.rag_chatbot_backend.event;
 
-import org.springframework.scheduling.annotation.Async;
+import java.util.Map;
+
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import com.rag_chatbot.rag_chatbot_backend.service.auth.EmailService;
+import com.rag_chatbot.rag_chatbot_backend.constant.RedisStream;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -16,11 +18,14 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RegisterEventListener {
 
-    EmailService emailService;
+    StringRedisTemplate stringRedisTemplate;
     
-    @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleRegisterEvent(RegisterEvent registerEvent) {
-        this.emailService.sendVerificationEmail(registerEvent.getEmail(), registerEvent.getTokenRaw());
+        this.stringRedisTemplate.opsForStream()
+            .add(RedisStream.VERIFICATION_EMAIL, Map.of(
+                RedisStream.FIELD_EMAIL, registerEvent.getEmail(),
+                RedisStream.FIELD_TOKEN_RAW, registerEvent.getTokenRaw()
+            ));
     }
 }
