@@ -1,7 +1,6 @@
 package com.rag_chatbot.rag_chatbot_backend.config;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
@@ -49,7 +48,6 @@ public class ChatConfig {
                 Do not wrap the whole answer in a single code block.
                 """)
             .defaultAdvisors(
-                new SimpleLoggerAdvisor(),
                 RetrievalAugmentationAdvisor.builder()
                     .documentRetriever(VectorStoreDocumentRetriever.builder()
                         .vectorStore(vectorStore)
