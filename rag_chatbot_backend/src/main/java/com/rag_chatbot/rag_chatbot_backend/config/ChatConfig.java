@@ -23,6 +23,7 @@ public class ChatConfig {
     private static final String VECTOR_INDEX_NAME = "conversation-document-index";
     private static final String VECTOR_KEY_PREFIX = "conversation-document:";
     private static final int RERANK_CANDIDATE_COUNT = 20;
+    private static final double SIMILARITY_THRESHOLD = 0.7; // 0.0 -> 1.0
     private static final PromptTemplate CONTEXT_PROMPT_TEMPLATE = new PromptTemplate("""
         {query}
 
@@ -52,6 +53,7 @@ public class ChatConfig {
                     .documentRetriever(VectorStoreDocumentRetriever.builder()
                         .vectorStore(vectorStore)
                         .topK(RERANK_CANDIDATE_COUNT)
+                        .similarityThreshold(SIMILARITY_THRESHOLD)
                         .build())
                     .documentPostProcessors(documentReranker)
                     .queryAugmenter(ContextualQueryAugmenter.builder()
