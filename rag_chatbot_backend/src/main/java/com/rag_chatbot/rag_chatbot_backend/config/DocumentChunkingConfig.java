@@ -13,7 +13,7 @@ import com.rag_chatbot.rag_chatbot_backend.service.document.RecursiveTextSplitte
 public class DocumentChunkingConfig {
     
     private static final int CHUNK_SIZE_TOKENS = 512;
-    private static final int CHUNK_OVERLAP_TOKENS = 64;
+    private static final int CHUNK_OVERLAP_TOKENS = 102;
     private static final List<String> SEPARATORS = List.of("\n\n", "\n", ". ", "? ", "! ", "; ", ", ", " ");
 
     @Bean
