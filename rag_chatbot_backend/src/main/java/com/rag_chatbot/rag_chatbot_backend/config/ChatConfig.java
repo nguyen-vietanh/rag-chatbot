@@ -6,6 +6,7 @@ import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
 import org.springframework.ai.rag.postretrieval.document.DocumentPostProcessor;
+import org.springframework.ai.rag.preretrieval.query.transformation.QueryTransformer;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.redis.RedisVectorStore;
@@ -40,7 +41,8 @@ public class ChatConfig {
 
 
     @Bean
-    public ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorStore, DocumentPostProcessor documentReranker) {
+    public ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorStore,
+            DocumentPostProcessor documentReranker, QueryTransformer queryRewriter) {
         return chatClientBuilder
             .defaultSystem("""
                 Always format your answer in GitHub-flavored Markdown.
@@ -50,6 +52,7 @@ public class ChatConfig {
                 """)
             .defaultAdvisors(
                 RetrievalAugmentationAdvisor.builder()
+                    .queryTransformers(queryRewriter)
                     .documentRetriever(VectorStoreDocumentRetriever.builder()
                         .vectorStore(vectorStore)
                         .topK(RERANK_CANDIDATE_COUNT)
