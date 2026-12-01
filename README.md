@@ -89,10 +89,6 @@ flowchart LR
 
 ## Ảnh minh họa
 
-**Đăng nhập**
-
-![Trang đăng nhập](images/login.png)
-
 **Hỏi đáp trên tài liệu đã tải lên**: câu trả lời dạng Markdown kèm danh sách trích dẫn, bảng "Nguồn" bên phải
 để thêm, chọn hoặc xóa tài liệu.
 
