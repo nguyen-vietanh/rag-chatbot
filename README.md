@@ -10,32 +10,23 @@ thay vì tự bịa ra.
 
 ### Frontend
 
-- React 19, Vite
-- Material UI (MUI), Emotion, React Icons
-- React Router
-- Axios (REST API) và Fetch API (đọc luồng Server-Sent Events)
+- React(Javascript)
+- MUI
+- React Router DOM
+- Axios
 - React Markdown + remark-gfm để hiển thị câu trả lời dạng Markdown
-- Vitest, Testing Library, ESLint
-- Nginx: phục vụ bản build tĩnh, terminate HTTPS và reverse proxy `/api` về backend
 
 ### Backend
 
-- Java 25, Spring Boot 4
-- Spring Web MVC, Spring Validation
-- Spring Security + OAuth2 Resource Server (JWT lưu trong cookie HttpOnly, refresh token, CSRF token)
-- Spring Data JPA
-- Spring AI: OpenAI chat model, embedding model `text-embedding-3-small`, `RetrievalAugmentationAdvisor`,
-  Redis vector store, Tika / PDF / Markdown document reader
-- Spring Mail (gửi email xác thực tài khoản)
-- Redis Streams để xử lý tác vụ bất đồng bộ
-- Springdoc OpenAPI (Swagger UI)
-- Lombok, Maven
+- Java
+- Spring Boot
+- Spring AI
 
 ### Database
 
-- MySQL 8.4: người dùng, token, cuộc hội thoại, tin nhắn, trích dẫn, metadata tài liệu
-- Redis Stack: vector store (embedding của các chunk tài liệu) và Redis Streams (hàng đợi tác vụ)
-- Local file storage (Docker volume): lưu file tài liệu gốc
+- MySQL
+- Redis Stack(vector store)
+- Local file storage(Docker volume): lưu file tài liệu gốc
 
 ## Kiến trúc high-level
 
@@ -95,7 +86,6 @@ flowchart LR
   và trạng thái xử lý, xóa từng tài liệu hoặc tất cả tài liệu của cuộc hội thoại.
 - **Hỏi đáp**: chọn tài liệu muốn hỏi, nhận câu trả lời dạng stream, hiển thị Markdown, xem trích dẫn nguồn
   của từng câu trả lời.
-- **Giao diện**: chuyển đổi chế độ sáng/tối.
 
 ## Chạy ứng dụng giống production ở local
 
