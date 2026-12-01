@@ -87,6 +87,22 @@ flowchart LR
 - **Hỏi đáp**: chọn tài liệu muốn hỏi, nhận câu trả lời dạng stream, hiển thị Markdown, xem trích dẫn nguồn
   của từng câu trả lời.
 
+## Ảnh minh họa
+
+**Đăng nhập**
+
+![Trang đăng nhập](images/login.png)
+
+**Hỏi đáp trên tài liệu đã tải lên**: câu trả lời dạng Markdown kèm danh sách trích dẫn, bảng "Nguồn" bên phải
+để thêm, chọn hoặc xóa tài liệu.
+
+![Hỏi đáp và quản lý nguồn](images/chat-sources.png)
+
+**Xem trích dẫn và từ chối khi tài liệu không có thông tin**: bấm vào một trích dẫn để xem đoạn văn bản gốc;
+với câu hỏi nằm ngoài tài liệu, chatbot trả lời là không đủ thông tin thay vì tự bịa ra.
+
+![Trích dẫn và câu trả lời khi thiếu thông tin](images/citation.png)
+
 ## Chạy ứng dụng giống production ở local
 
 Toàn bộ ứng dụng chạy trong container phía sau nginx tại `https://localhost`.
